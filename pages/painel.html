@@ -307,12 +307,11 @@
     // Logout
     window.fazerLogout = async function() {
       if (!confirm('Tem certeza que deseja sair?')) return;
+      localStorage.removeItem('firebase_user_simulado');
       try {
         await signOut(auth);
-        window.location.href = '../index.html';
-      } catch (e) {
-        showToast('Erro ao sair. Tente novamente.', 'error');
-      }
+      } catch (e) {}
+      window.location.href = '../index.html';
     };
 
     // Scroll suave
@@ -341,7 +340,18 @@
     onAuthStateChanged(auth, async (user) => {
       document.getElementById('loading-state').classList.add('hidden');
 
-      if (!user) {
+      let currentUser = user;
+      let isSimulado = false;
+
+      if (!currentUser) {
+        const simulado = localStorage.getItem('firebase_user_simulado');
+        if (simulado) {
+          currentUser = JSON.parse(simulado);
+          isSimulado = true;
+        }
+      }
+
+      if (!currentUser) {
         document.getElementById('nao-logado-state').classList.remove('hidden');
         document.getElementById('nao-logado-state').style.display = 'flex';
         return;
@@ -352,19 +362,85 @@
       document.getElementById('painel-main').style.display = 'block';
 
       // Preencher dados do usuário
-      const nome = user.displayName || 'Usuário';
+      const nome = currentUser.displayName || 'Usuário';
       const primeiroNome = nome.split(' ')[0];
       const iniciais = nome.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
 
       document.getElementById('sidebar-avatar').textContent = iniciais;
       document.getElementById('sidebar-nome').textContent = nome;
-      document.getElementById('sidebar-email').textContent = user.email;
+      document.getElementById('sidebar-email').textContent = currentUser.email;
       document.getElementById('boas-vindas-nome').textContent = primeiroNome;
+
+      // Se for usuário simulado, carregar dados mockados estáticos
+      if (isSimulado) {
+        // Estatísticas fictícias
+        document.getElementById('stat-total').textContent = '3';
+        document.getElementById('stat-media').textContent = '8.2';
+        document.getElementById('stat-melhor').textContent = '9.5';
+
+        // Renderizar histórico fictício
+        const lista = document.getElementById('historico-lista');
+        lista.innerHTML = `
+          <div class="historico-item animate-fade-up" style="animation-delay: 0s;">
+            <div class="nota-chip" style="background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3);" aria-label="Nota 9.5">9.5</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;">
+                <span style="font-size: var(--text-sm); font-weight: 600;">Simulação #3</span>
+                <span class="badge" style="background: rgba(16,185,129,0.15); color: #6ee7b7; border-color: rgba(16,185,129,0.3);">Excelente</span>
+              </div>
+              <div style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1);">
+                10 de 10 respondidas • Hoje às 14:32
+              </div>
+            </div>
+          </div>
+          <div class="historico-item animate-fade-up" style="animation-delay: 0.05s;">
+            <div class="nota-chip" style="background: rgba(99,102,241,0.15); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3);" aria-label="Nota 7.8">7.8</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;">
+                <span style="font-size: var(--text-sm); font-weight: 600;">Simulação #2</span>
+                <span class="badge" style="background: rgba(99,102,241,0.15); color: #a5b4fc; border-color: rgba(99,102,241,0.3);">Bom</span>
+              </div>
+              <div style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1);">
+                10 de 10 respondidas • Ontem às 10:15
+              </div>
+            </div>
+          </div>
+          <div class="historico-item animate-fade-up" style="animation-delay: 0.1s;">
+            <div class="nota-chip" style="background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3);" aria-label="Nota 5.4">5.4</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;">
+                <span style="font-size: var(--text-sm); font-weight: 600;">Simulação #1</span>
+                <span class="badge" style="background: rgba(245,158,11,0.15); color: #fcd34d; border-color: rgba(245,158,11,0.3);">Regular</span>
+              </div>
+              <div style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1);">
+                8 de 10 respondidas • 26/05/2026 às 16:45
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Renderizar currículo fictício
+        document.getElementById('curriculo-status').innerHTML = `
+          <div style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+            <div style="font-size: 2rem;" aria-hidden="true">📄</div>
+            <div style="flex: 1;">
+              <p style="font-weight: 600; font-size: var(--text-base); margin-bottom: var(--space-1);">Currículo do Aluno</p>
+              <p style="font-size: var(--text-xs); color: var(--color-text-muted);">
+                Desenvolvedor de Software • aluno@faculdade.edu.br • Atualizado hoje
+              </p>
+            </div>
+            <div style="display: flex; gap: var(--space-3);">
+              <a href="../pages/curriculo.html" class="btn btn-secondary btn-sm">✏️ Editar</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       // Carregar histórico de simulações
       try {
         const q = query(
-          collection(db, 'usuarios', user.uid, 'simulacoes'),
+          collection(db, 'usuarios', currentUser.uid, 'simulacoes'),
           orderBy('dataHora', 'desc'),
           limit(20)
         );
@@ -425,7 +501,7 @@
 
       // Verificar currículo salvo
       try {
-        const cvRef = doc(db, 'usuarios', user.uid, 'dados', 'curriculo');
+        const cvRef = doc(db, 'usuarios', currentUser.uid, 'dados', 'curriculo');
         const cvSnap = await getDoc(cvRef);
 
         if (cvSnap.exists() && cvSnap.data().nome) {

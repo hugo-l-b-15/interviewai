@@ -63,46 +63,6 @@ O Railway oferece deploy gratuito sem precisar de cartão de crédito.
 
 1. Acesse [railway.app](https://railway.app)
 2. Clique em **"Start a New Project"**
-3. Faça login com sua conta do **GitHub** (recomendado) ou Google
-
-### Passo 2 — Fazer upload do código no GitHub
-
-1. Crie um repositório no [github.com](https://github.com/new)
-   - Nome sugerido: `interviewai`
-   - Visibilidade: **Public** (necessário para o plano gratuito do Railway)
-
-2. Faça o upload dos arquivos:
-   ```bash
-   cd interviewai
-   git init
-   git add .
-   git commit -m "feat: InterviewAI - deploy inicial"
-   git branch -M main
-   git remote add origin https://github.com/SEU_USUARIO/interviewai.git
-   git push -u origin main
-   ```
-
-### Passo 3 — Conectar ao Railway
-
-1. No Railway, clique em **"New Project"** → **"Deploy from GitHub repo"**
-2. Selecione o repositório `interviewai`
-3. O Railway detectará automaticamente o `package.json` e iniciará o deploy
-
-### Passo 4 — Configurar a ANTHROPIC_API_KEY
-
-> ⚠️ **Este passo é essencial** para que a IA funcione em produção!
-
-1. No painel do Railway, clique no seu projeto
-2. Vá em **"Variables"** (painel lateral)
-3. Clique em **"+ New Variable"** e adicione:
-
-   | Nome | Valor |
-   |------|-------|
-   | `ANTHROPIC_API_KEY` | `sk-ant-...sua-chave-real...` |
-
-4. O Railway reiniciará o servidor automaticamente após salvar
-
-### Passo 5 — Obter a URL pública
 
 1. Ainda no Railway, clique em **"Settings"** do seu serviço
 2. Em **"Networking"**, clique em **"Generate Domain"**

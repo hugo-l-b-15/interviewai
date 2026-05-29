@@ -219,6 +219,10 @@
 
     onAuthStateChanged(auth, (user) => {
       usuarioAtual = user;
+      if (!usuarioAtual) {
+        const simulado = localStorage.getItem('firebase_user_simulado');
+        if (simulado) usuarioAtual = JSON.parse(simulado);
+      }
     });
 
     window.salvarResultado = async function() {
@@ -230,11 +234,19 @@
 
       if (!resultadoGlobal) return;
 
-      try {
-        const btn = document.getElementById('btn-salvar-resultado');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;" aria-hidden="true"></span> Salvando...';
+      const btn = document.getElementById('btn-salvar-resultado');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;" aria-hidden="true"></span> Salvando...';
 
+      if (usuarioAtual.uid === 'simulado_uid_123') {
+        setTimeout(() => {
+          btn.innerHTML = '<span>✅</span> Salvo!';
+          showToast('Resultado salvo localmente com sucesso! 💾 (Modo Demo)', 'success');
+        }, 800);
+        return;
+      }
+
+      try {
         await addDoc(collection(db, 'usuarios', usuarioAtual.uid, 'simulacoes'), {
           notaFinal: resultadoGlobal.notaFinal,
           totalPerguntas: resultadoGlobal.perguntas.length,
@@ -251,8 +263,8 @@
         btn.innerHTML = '<span>✅</span> Salvo!';
         showToast('Resultado salvo com sucesso no seu painel!', 'success');
       } catch (e) {
-        document.getElementById('btn-salvar-resultado').disabled = false;
-        document.getElementById('btn-salvar-resultado').innerHTML = '<span>💾</span> Salvar';
+        btn.disabled = false;
+        btn.innerHTML = '<span>💾</span> Salvar';
         showToast('Erro ao salvar. Tente novamente.', 'error');
       }
     };

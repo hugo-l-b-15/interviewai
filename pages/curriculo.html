@@ -369,17 +369,37 @@
 
     onAuthStateChanged(auth, async (user) => {
       usuarioAtual = user;
-      if (user) {
-        document.getElementById('nav-user-nome').textContent = `Olá, ${user.displayName?.split(' ')[0] || 'usuário'}`;
-        // Tentar carregar currículo salvo
-        try {
-          const docRef = doc(db, 'usuarios', user.uid, 'dados', 'curriculo');
-          const snap = await getDoc(docRef);
-          if (snap.exists()) {
-            preencherFormulario(snap.data());
-            showToast('Currículo anterior carregado! ✅', 'info');
+      let isSimulado = false;
+
+      if (!usuarioAtual) {
+        const simulado = localStorage.getItem('firebase_user_simulado');
+        if (simulado) {
+          usuarioAtual = JSON.parse(simulado);
+          isSimulado = true;
+        }
+      }
+
+      if (usuarioAtual) {
+        document.getElementById('nav-user-nome').textContent = `Olá, ${usuarioAtual.displayName?.split(' ')[0] || 'usuário'}`;
+        
+        if (isSimulado) {
+          // Tentar carregar currículo do localStorage
+          const salvo = localStorage.getItem('firebase_curriculo_simulado');
+          if (salvo) {
+            preencherFormulario(JSON.parse(salvo));
+            showToast('Currículo anterior carregado! ✅ (Modo Demo)', 'info');
           }
-        } catch (e) { /* sem dados salvos */ }
+        } else {
+          // Tentar carregar currículo salvo do Firebase
+          try {
+            const docRef = doc(db, 'usuarios', usuarioAtual.uid, 'dados', 'curriculo');
+            const snap = await getDoc(docRef);
+            if (snap.exists()) {
+              preencherFormulario(snap.data());
+              showToast('Currículo anterior carregado! ✅', 'info');
+            }
+          } catch (e) { /* sem dados salvos */ }
+        }
       }
     });
 
@@ -393,6 +413,17 @@
       const spinner = document.getElementById('btn-salvar-spinner');
       btn.disabled = true;
       spinner.classList.remove('hidden');
+
+      if (usuarioAtual.uid === 'simulado_uid_123') {
+        setTimeout(() => {
+          localStorage.setItem('firebase_curriculo_simulado', JSON.stringify(dados));
+          showToast('Currículo salvo com sucesso localmente! 💾 (Modo Demo)', 'success');
+          btn.disabled = false;
+          spinner.classList.add('hidden');
+        }, 800);
+        return;
+      }
+
       try {
         await setDoc(doc(db, 'usuarios', usuarioAtual.uid, 'dados', 'curriculo'), {
           ...dados,

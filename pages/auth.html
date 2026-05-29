@@ -79,6 +79,9 @@
                 <span id="btn-login-text">Entrar</span>
               </button>
 
+              <button type="button" class="btn btn-secondary w-full" id="btn-login-demo" onclick="entrarModoDemo()" style="justify-content: center; margin-top: var(--space-3); border: 1px dashed var(--color-primary);">
+                <span>✨ Entrar em Modo de Demonstração (Sem Firebase)</span>
+              </button>
             </form>
 
             <div class="divider-text">ou</div>
@@ -198,8 +201,26 @@
 
     // ---- Verificar se já está logado ----
     onAuthStateChanged(auth, (user) => {
-      if (user) window.location.href = '../pages/painel.html';
+      if (user) {
+        window.location.href = '../pages/painel.html';
+      } else {
+        const simulado = localStorage.getItem('firebase_user_simulado');
+        if (simulado) {
+          window.location.href = '../pages/painel.html';
+        }
+      }
     });
+
+    // Função para entrar em Modo Demo
+    window.entrarModoDemo = function() {
+      localStorage.setItem('firebase_user_simulado', JSON.stringify({
+        displayName: 'Aluno da Faculdade',
+        email: 'aluno@faculdade.edu.br',
+        uid: 'simulado_uid_123'
+      }));
+      showToast('Entrando em Modo de Demonstração! 🚀', 'success');
+      setTimeout(() => window.location.href = '../pages/painel.html', 800);
+    };
 
     // ====== Tab System ======
     window.switchTab = function(tab) {
