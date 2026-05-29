@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Acesse ou crie sua conta no InterviewAI — Simulador de Entrevistas com IA." />
+  <title>Entrar — InterviewAI</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+</head>
+<body>
+
+  <!-- Partículas -->
+  <div class="particles" id="particles" aria-hidden="true"></div>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="../index.html" class="navbar-brand" aria-label="InterviewAI - Página inicial">
+          <div class="brand-icon" aria-hidden="true">🎯</div>
+          <span>Interview<span class="gradient-text">AI</span></span>
+        </a>
+        <div class="navbar-actions">
+          <a href="../index.html" class="btn btn-ghost btn-sm">← Voltar</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== CONTEÚDO ===== -->
+  <main class="page-wrapper" id="auth-main">
+    <div class="container-sm" style="padding-top: var(--space-20); padding-bottom: var(--space-20);">
+
+      <!-- Card Principal -->
+      <div class="card" id="auth-card" style="max-width: 460px; margin: 0 auto;">
+        <div class="card-body">
+
+          <!-- Logo -->
+          <div class="text-center mb-8">
+            <div class="brand-icon" style="width:56px; height:56px; margin: 0 auto var(--space-4); font-size:1.5rem;" aria-hidden="true">🎯</div>
+            <h1 style="font-size: var(--text-2xl); margin-bottom: var(--space-2);">Bem-vindo ao InterviewAI</h1>
+            <p style="font-size: var(--text-sm);">Prepare-se para o emprego dos seus sonhos</p>
+          </div>
+
+          <!-- Tabs de Login / Cadastro -->
+          <div class="tabs mb-8" role="tablist" aria-label="Modo de acesso">
+            <button class="tab-btn active" id="tab-login-btn" role="tab" aria-selected="true" aria-controls="tab-login" onclick="switchTab('login')">Entrar</button>
+            <button class="tab-btn" id="tab-cadastro-btn" role="tab" aria-selected="false" aria-controls="tab-cadastro" onclick="switchTab('cadastro')">Criar Conta</button>
+          </div>
+
+          <!-- ===== TAB: LOGIN ===== -->
+          <div class="tab-content active" id="tab-login" role="tabpanel" aria-labelledby="tab-login-btn">
+            <form id="form-login" novalidate>
+
+              <div class="form-group">
+                <label class="form-label" for="login-email">E-mail</label>
+                <input type="email" id="login-email" class="form-control" placeholder="seu@email.com" autocomplete="email" required />
+                <span class="form-error hidden" id="login-email-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="login-senha">Senha</label>
+                <div style="position: relative;">
+                  <input type="password" id="login-senha" class="form-control" placeholder="Sua senha" autocomplete="current-password" required style="padding-right: var(--space-12);" />
+                  <button type="button" id="toggle-senha-login" onclick="toggleSenha('login-senha', 'toggle-senha-login')" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color: var(--color-text-muted); font-size: 1.1rem;" aria-label="Mostrar/ocultar senha">👁️</button>
+                </div>
+                <span class="form-error hidden" id="login-senha-error"></span>
+              </div>
+
+              <div style="text-align: right; margin-top: -var(--space-3); margin-bottom: var(--space-5);">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-esqueci-senha" onclick="openModalRecuperacao()" style="padding: var(--space-1) 0; font-size: var(--text-sm); color: var(--color-primary-light);">Esqueci minha senha</button>
+              </div>
+
+              <div id="login-error-msg" class="hidden" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); font-size: var(--text-sm); color: #fca5a5;" role="alert"></div>
+
+              <button type="submit" class="btn btn-primary w-full" id="btn-login-submit" style="justify-content: center;">
+                <span id="btn-login-spinner" class="spinner hidden" aria-hidden="true" style="width:16px; height:16px; border-width:2px;"></span>
+                <span id="btn-login-text">Entrar</span>
+              </button>
+
+            </form>
+
+            <div class="divider-text">ou</div>
+
+            <p class="text-center" style="font-size: var(--text-sm);">
+              Não tem conta?
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('cadastro')" style="color: var(--color-primary-light); padding: 0 var(--space-1);">Cadastre-se gratuitamente</button>
+            </p>
+          </div>
+
+          <!-- ===== TAB: CADASTRO ===== -->
+          <div class="tab-content" id="tab-cadastro" role="tabpanel" aria-labelledby="tab-cadastro-btn">
+            <form id="form-cadastro" novalidate>
+
+              <div class="form-group">
+                <label class="form-label" for="cadastro-nome">Nome completo</label>
+                <input type="text" id="cadastro-nome" class="form-control" placeholder="Seu nome" autocomplete="name" required />
+                <span class="form-error hidden" id="cadastro-nome-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cadastro-email">E-mail</label>
+                <input type="email" id="cadastro-email" class="form-control" placeholder="seu@email.com" autocomplete="email" required />
+                <span class="form-error hidden" id="cadastro-email-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cadastro-senha">Senha</label>
+                <div style="position: relative;">
+                  <input type="password" id="cadastro-senha" class="form-control" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required style="padding-right: var(--space-12);" />
+                  <button type="button" id="toggle-senha-cadastro" onclick="toggleSenha('cadastro-senha', 'toggle-senha-cadastro')" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color: var(--color-text-muted); font-size: 1.1rem;" aria-label="Mostrar/ocultar senha">👁️</button>
+                </div>
+                <span class="form-error hidden" id="cadastro-senha-error"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cadastro-confirmar-senha">Confirmar senha</label>
+                <input type="password" id="cadastro-confirmar-senha" class="form-control" placeholder="Repita a senha" autocomplete="new-password" required />
+                <span class="form-error hidden" id="cadastro-confirmar-senha-error"></span>
+              </div>
+
+              <!-- Indicador de força da senha -->
+              <div id="senha-forca-container" class="hidden" style="margin-bottom: var(--space-4);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-1);">
+                  <span style="font-size: var(--text-xs); color: var(--color-text-muted);">Força da senha</span>
+                  <span style="font-size: var(--text-xs);" id="senha-forca-label"></span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="senha-forca-bar" style="width: 0%; transition: all 0.3s ease;"></div>
+                </div>
+              </div>
+
+              <div id="cadastro-error-msg" class="hidden" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); font-size: var(--text-sm); color: #fca5a5;" role="alert"></div>
+
+              <button type="submit" class="btn btn-primary w-full" id="btn-cadastro-submit" style="justify-content: center;">
+                <span id="btn-cadastro-spinner" class="spinner hidden" aria-hidden="true" style="width:16px; height:16px; border-width:2px;"></span>
+                <span id="btn-cadastro-text">Criar Conta</span>
+              </button>
+
+            </form>
+
+            <div class="divider-text">ou</div>
+
+            <p class="text-center" style="font-size: var(--text-sm);">
+              Já tem conta?
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('login')" style="color: var(--color-primary-light); padding: 0 var(--space-1);">Entrar</button>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===== MODAL: Recuperar Senha ===== -->
+  <div class="modal-overlay" id="modal-recuperacao" role="dialog" aria-modal="true" aria-labelledby="modal-recuperacao-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-recuperacao-title">Recuperar Senha</h2>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="closeModalRecuperacao()" aria-label="Fechar">✕</button>
+      </div>
+      <p style="margin-bottom: var(--space-6); font-size: var(--text-sm);">Digite seu e-mail e enviaremos um link para redefinir sua senha.</p>
+      <form id="form-recuperacao" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="recuperacao-email">E-mail</label>
+          <input type="email" id="recuperacao-email" class="form-control" placeholder="seu@email.com" required />
+          <span class="form-error hidden" id="recuperacao-email-error"></span>
+        </div>
+        <div id="recuperacao-success" class="hidden" style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); font-size: var(--text-sm); color: #6ee7b7;" role="status"></div>
+        <div id="recuperacao-error" class="hidden" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); font-size: var(--text-sm); color: #fca5a5;" role="alert"></div>
+        <div style="display: flex; gap: var(--space-3);">
+          <button type="button" class="btn btn-ghost" onclick="closeModalRecuperacao()" style="flex:1;">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-recuperacao-submit" style="flex:1; justify-content: center;">
+            <span id="btn-rec-spinner" class="spinner hidden" style="width:16px; height:16px; border-width:2px;" aria-hidden="true"></span>
+            <span id="btn-rec-text">Enviar Link</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    import { auth } from '../js/firebase-config.js';
+    import {
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { db } from '../js/firebase-config.js';
+    import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ---- Verificar se já está logado ----
+    onAuthStateChanged(auth, (user) => {
+      if (user) window.location.href = '../pages/painel.html';
+    });
+
+    // ====== Tab System ======
+    window.switchTab = function(tab) {
+      ['login', 'cadastro'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.remove('active');
+        document.getElementById(`tab-${t}-btn`).classList.remove('active');
+        document.getElementById(`tab-${t}-btn`).setAttribute('aria-selected', 'false');
+      });
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.getElementById(`tab-${tab}-btn`).classList.add('active');
+      document.getElementById(`tab-${tab}-btn`).setAttribute('aria-selected', 'true');
+    };
+
+    // ---- Checar tab pelo URL ----
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'cadastro') switchTab('cadastro');
+
+    // ====== Toggle senha ======
+    window.toggleSenha = function(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+      else { input.type = 'password'; btn.textContent = '👁️'; }
+    };
+
+    // ====== Força da senha ======
+    document.getElementById('cadastro-senha').addEventListener('input', function() {
+      const val = this.value;
+      const container = document.getElementById('senha-forca-container');
+      const bar = document.getElementById('senha-forca-bar');
+      const label = document.getElementById('senha-forca-label');
+
+      if (!val) { container.classList.add('hidden'); return; }
+      container.classList.remove('hidden');
+
+      let forca = 0;
+      if (val.length >= 6) forca++;
+      if (val.length >= 10) forca++;
+      if (/[A-Z]/.test(val)) forca++;
+      if (/[0-9]/.test(val)) forca++;
+      if (/[^A-Za-z0-9]/.test(val)) forca++;
+
+      const configs = [
+        { pct: '20%', cor: '#ef4444', txt: 'Muito fraca', color: '#fca5a5' },
+        { pct: '40%', cor: '#f59e0b', txt: 'Fraca', color: '#fcd34d' },
+        { pct: '60%', cor: '#f59e0b', txt: 'Razoável', color: '#fcd34d' },
+        { pct: '80%', cor: '#10b981', txt: 'Forte', color: '#6ee7b7' },
+        { pct: '100%', cor: '#10b981', txt: 'Muito forte', color: '#6ee7b7' },
+      ];
+      const c = configs[Math.min(forca - 1, 4)] || configs[0];
+      bar.style.width = c.pct;
+      bar.style.background = c.cor;
+      label.textContent = c.txt;
+      label.style.color = c.color;
+    });
+
+    // ====== Helpers ======
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function hideError(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function setLoading(prefix, loading) {
+      document.getElementById(`btn-${prefix}-spinner`).classList.toggle('hidden', !loading);
+      document.getElementById(`btn-${prefix}-text`).textContent = loading ? '...' : (prefix === 'login-submit' ? 'Entrar' : 'Criar Conta');
+      document.getElementById(`btn-${prefix}-submit`).disabled = loading;
+    }
+
+    window.showToast = function(msg, type='info') {
+      const container = document.getElementById('toast-container');
+      const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.setAttribute('role','alert');
+      toast.innerHTML = `<span class="toast-icon" aria-hidden="true">${icons[type]||icons.info}</span><span class="toast-message">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()" aria-label="Fechar">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.animation='fadeIn 0.3s ease reverse'; setTimeout(()=>toast.remove(), 300); }, 4000);
+    };
+
+    function traduzirErroFirebase(code) {
+      const erros = {
+        'auth/user-not-found': 'Usuário não encontrado. Verifique o e-mail ou cadastre-se.',
+        'auth/wrong-password': 'Senha incorreta. Tente novamente.',
+        'auth/email-already-in-use': 'Este e-mail já está cadastrado. Faça login.',
+        'auth/weak-password': 'A senha deve ter pelo menos 6 caracteres.',
+        'auth/invalid-email': 'E-mail inválido. Verifique o formato.',
+        'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
+        'auth/network-request-failed': 'Erro de conexão. Verifique sua internet.',
+        'auth/invalid-credential': 'E-mail ou senha incorretos.',
+      };
+      return erros[code] || 'Ocorreu um erro. Tente novamente.';
+    }
+
+    // ====== FORM: LOGIN ======
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const senha = document.getElementById('login-senha').value;
+      const errMsg = document.getElementById('login-error-msg');
+
+      errMsg.classList.add('hidden');
+      hideError('login-email-error');
+      hideError('login-senha-error');
+
+      let valid = true;
+      if (!email || !/\S+@\S+\.\S+/.test(email)) { showError('login-email-error', 'E-mail inválido'); valid = false; }
+      if (!senha || senha.length < 6) { showError('login-senha-error', 'Senha muito curta'); valid = false; }
+      if (!valid) return;
+
+      setLoading('login-submit', true);
+      try {
+        await signInWithEmailAndPassword(auth, email, senha);
+        showToast('Login realizado com sucesso!', 'success');
+        setTimeout(() => window.location.href = '../pages/painel.html', 800);
+      } catch (err) {
+        errMsg.textContent = traduzirErroFirebase(err.code);
+        errMsg.classList.remove('hidden');
+      } finally {
+        setLoading('login-submit', false);
+      }
+    });
+
+    // ====== FORM: CADASTRO ======
+    document.getElementById('form-cadastro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('cadastro-nome').value.trim();
+      const email = document.getElementById('cadastro-email').value.trim();
+      const senha = document.getElementById('cadastro-senha').value;
+      const confirmar = document.getElementById('cadastro-confirmar-senha').value;
+      const errMsg = document.getElementById('cadastro-error-msg');
+
+      errMsg.classList.add('hidden');
+      ['nome','email','senha','confirmar-senha'].forEach(f => hideError(`cadastro-${f}-error`));
+
+      let valid = true;
+      if (!nome || nome.length < 2) { showError('cadastro-nome-error', 'Nome muito curto'); valid = false; }
+      if (!email || !/\S+@\S+\.\S+/.test(email)) { showError('cadastro-email-error', 'E-mail inválido'); valid = false; }
+      if (!senha || senha.length < 6) { showError('cadastro-senha-error', 'Senha deve ter ao menos 6 caracteres'); valid = false; }
+      if (senha !== confirmar) { showError('cadastro-confirmar-senha-error', 'As senhas não conferem'); valid = false; }
+      if (!valid) return;
+
+      setLoading('cadastro-submit', true);
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, senha);
+        await updateProfile(cred.user, { displayName: nome });
+
+        // Salvar perfil no Firestore
+        await setDoc(doc(db, 'usuarios', cred.user.uid), {
+          nome,
+          email,
+          criadoEm: serverTimestamp(),
+          totalSimulacoes: 0,
+          melhorNota: 0,
+          mediaNotas: 0
+        });
+
+        showToast('Conta criada com sucesso! Bem-vindo(a)! 🎉', 'success');
+        setTimeout(() => window.location.href = '../pages/painel.html', 1000);
+      } catch (err) {
+        errMsg.textContent = traduzirErroFirebase(err.code);
+        errMsg.classList.remove('hidden');
+      } finally {
+        setLoading('cadastro-submit', false);
+      }
+    });
+
+    // ====== MODAL: RECUPERAR SENHA ======
+    window.openModalRecuperacao = function() {
+      document.getElementById('modal-recuperacao').classList.add('active');
+      document.getElementById('recuperacao-email').focus();
+    };
+    window.closeModalRecuperacao = function() {
+      document.getElementById('modal-recuperacao').classList.remove('active');
+      document.getElementById('recuperacao-success').classList.add('hidden');
+      document.getElementById('recuperacao-error').classList.add('hidden');
+    };
+
+    document.getElementById('modal-recuperacao').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModalRecuperacao();
+    });
+
+    document.getElementById('form-recuperacao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('recuperacao-email').value.trim();
+      const succEl = document.getElementById('recuperacao-success');
+      const errEl = document.getElementById('recuperacao-error');
+      const spinner = document.getElementById('btn-rec-spinner');
+      const txt = document.getElementById('btn-rec-text');
+
+      succEl.classList.add('hidden');
+      errEl.classList.add('hidden');
+      hideError('recuperacao-email-error');
+
+      if (!email || !/\S+@\S+\.\S+/.test(email)) {
+        showError('recuperacao-email-error', 'E-mail inválido');
+        return;
+      }
+
+      spinner.classList.remove('hidden');
+      txt.textContent = '...';
+      document.getElementById('btn-recuperacao-submit').disabled = true;
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        succEl.textContent = '✅ E-mail de recuperação enviado! Verifique sua caixa de entrada.';
+        succEl.classList.remove('hidden');
+        document.getElementById('recuperacao-email').value = '';
+      } catch (err) {
+        errEl.textContent = traduzirErroFirebase(err.code);
+        errEl.classList.remove('hidden');
+      } finally {
+        spinner.classList.add('hidden');
+        txt.textContent = 'Enviar Link';
+        document.getElementById('btn-recuperacao-submit').disabled = false;
+      }
+    });
+  </script>
+
+  <script>
+    // Partículas
+    (function() {
+      const c = document.getElementById('particles');
+      const colors = ['#6366f1','#8b5cf6','#06b6d4'];
+      for (let i = 0; i < 15; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const s = Math.random() * 3 + 1;
+        p.style.cssText = `width:${s}px;height:${s}px;background:${colors[i%3]};left:${Math.random()*100}%;bottom:-20px;animation-duration:${Math.random()*15+12}s;animation-delay:${Math.random()*10}s;box-shadow:0 0 ${s*3}px ${colors[i%3]};`;
+        c.appendChild(p);
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Resultado da sua simulação de entrevista — notas e feedback detalhado da IA." />
+  <title>Resultado da Entrevista — InterviewAI</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+  <style>
+    .resultado-item {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: all var(--transition-base);
+    }
+    .resultado-item:hover { border-color: var(--color-border-hover); }
+
+    .resultado-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-5) var(--space-6);
+      cursor: pointer;
+      gap: var(--space-4);
+      user-select: none;
+    }
+
+    .resultado-body {
+      padding: 0 var(--space-6) var(--space-6);
+      display: none;
+    }
+    .resultado-body.open { display: block; animation: fadeInUp 0.3s ease; }
+
+    .nota-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-full);
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .criterios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+
+    .criterio-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      text-align: center;
+    }
+
+    .criterio-nota {
+      font-size: var(--text-2xl);
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: var(--space-1);
+    }
+
+    .criterio-nome {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      text-transform: capitalize;
+    }
+
+    .resposta-usuario {
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--color-primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: 1.7;
+      margin-bottom: var(--space-4);
+      font-style: italic;
+    }
+
+    .feedback-ia {
+      background: rgba(99, 102, 241, 0.06);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="../index.html" class="navbar-brand">
+          <div class="brand-icon" aria-hidden="true">🎯</div>
+          <span>Interview<span class="gradient-text">AI</span></span>
+        </a>
+        <div style="display: flex; gap: var(--space-3);">
+          <a href="../pages/entrevista.html" class="btn btn-secondary btn-sm">Nova Simulação</a>
+          <a href="../pages/painel.html" class="btn btn-ghost btn-sm">Painel</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTEÚDO -->
+  <main class="page-wrapper" id="resultado-main">
+    <div class="container-md" style="padding-top: var(--space-12); padding-bottom: var(--space-20);">
+
+      <!-- CARD DE NOTA GERAL -->
+      <div class="card" id="card-nota-geral" style="text-align: center; margin-bottom: var(--space-8); padding: var(--space-12);">
+        <div class="card-body">
+
+          <!-- SVG Circular -->
+          <div class="score-circle" id="score-circle" aria-label="Sua nota final">
+            <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+              <defs>
+                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#6366f1"/>
+                  <stop offset="50%" style="stop-color:#8b5cf6"/>
+                  <stop offset="100%" style="stop-color:#06b6d4"/>
+                </linearGradient>
+              </defs>
+              <circle class="score-circle-bg" cx="80" cy="80" r="70"/>
+              <circle class="score-circle-fill" id="score-fill" cx="80" cy="80" r="70"/>
+            </svg>
+            <div class="score-value">
+              <div class="score-number" id="nota-final-display">—</div>
+              <div class="score-label">de 10</div>
+            </div>
+          </div>
+
+          <h1 style="font-size: var(--text-3xl); margin: var(--space-6) 0 var(--space-3);" id="resultado-titulo">
+            Simulação Concluída!
+          </h1>
+
+          <p id="resultado-mensagem" style="font-size: var(--text-lg); max-width: 500px; margin: 0 auto var(--space-6);">
+            Calculando resultado...
+          </p>
+
+          <!-- Estatísticas rápidas -->
+          <div style="display: flex; justify-content: center; gap: var(--space-6); flex-wrap: wrap;" id="stats-rapidas">
+            <div style="text-align: center;">
+              <div style="font-size: var(--text-2xl); font-weight: 800; color: #6ee7b7;" id="stat-respondidas">—</div>
+              <div style="font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase;">Respondidas</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: var(--text-2xl); font-weight: 800; color: #fcd34d;" id="stat-puladas">—</div>
+              <div style="font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase;">Puladas</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: var(--text-2xl); font-weight: 800; color: #a5b4fc;" id="stat-melhor">—</div>
+              <div style="font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase;">Melhor Nota</div>
+            </div>
+          </div>
+
+          <!-- Botões de ação -->
+          <div style="display: flex; justify-content: center; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-8);">
+            <a href="../pages/entrevista.html" class="btn btn-primary" id="btn-nova-simulacao">
+              <span>🔄</span> Nova Simulação
+            </a>
+            <a href="../pages/curriculo.html" class="btn btn-secondary" id="btn-ir-curriculo">
+              <span>📄</span> Gerar Currículo
+            </a>
+            <button class="btn btn-ghost" id="btn-salvar-resultado" onclick="salvarResultado()">
+              <span>💾</span> Salvar
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SUGESTÕES GERAIS -->
+      <div class="card" id="sugestoes-card" style="margin-bottom: var(--space-8);">
+        <div class="card-body">
+          <h2 style="font-size: var(--text-xl); margin-bottom: var(--space-4);">
+            <span aria-hidden="true">💡</span> Sugestões de Melhoria
+          </h2>
+          <div id="sugestoes-lista" style="display: flex; flex-direction: column; gap: var(--space-3);">
+            <div class="spinner" style="margin: var(--space-4) auto;" aria-label="Carregando sugestões"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETALHES POR PERGUNTA -->
+      <div id="detalhes-container">
+        <h2 style="font-size: var(--text-2xl); margin-bottom: var(--space-6);">
+          Detalhes por Pergunta
+        </h2>
+        <div id="lista-resultados" style="display: flex; flex-direction: column; gap: var(--space-4);" role="list">
+          <div class="spinner spinner-lg" style="margin: var(--space-8) auto;" aria-label="Carregando resultados"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    import { auth, db } from '../js/firebase-config.js';
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { collection, addDoc, serverTimestamp, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    let usuarioAtual = null;
+    let resultadoGlobal = null;
+
+    onAuthStateChanged(auth, (user) => {
+      usuarioAtual = user;
+    });
+
+    window.salvarResultado = async function() {
+      if (!usuarioAtual) {
+        showToast('Faça login para salvar o resultado.', 'warning');
+        setTimeout(() => window.location.href = '../pages/auth.html', 1500);
+        return;
+      }
+
+      if (!resultadoGlobal) return;
+
+      try {
+        const btn = document.getElementById('btn-salvar-resultado');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;" aria-hidden="true"></span> Salvando...';
+
+        await addDoc(collection(db, 'usuarios', usuarioAtual.uid, 'simulacoes'), {
+          notaFinal: resultadoGlobal.notaFinal,
+          totalPerguntas: resultadoGlobal.perguntas.length,
+          respondidas: resultadoGlobal.respostas.filter(r => r && r.trim()).length,
+          dataHora: serverTimestamp(),
+          avaliacoes: resultadoGlobal.avaliacoes
+        });
+
+        // Atualizar estatísticas do usuário
+        await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
+          totalSimulacoes: increment(1)
+        });
+
+        btn.innerHTML = '<span>✅</span> Salvo!';
+        showToast('Resultado salvo com sucesso no seu painel!', 'success');
+      } catch (e) {
+        document.getElementById('btn-salvar-resultado').disabled = false;
+        document.getElementById('btn-salvar-resultado').innerHTML = '<span>💾</span> Salvar';
+        showToast('Erro ao salvar. Tente novamente.', 'error');
+      }
+    };
+
+    // Toast
+    window.showToast = function(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.setAttribute('role', 'alert');
+      t.innerHTML = `<span class="toast-icon" aria-hidden="true">${icons[type]}</span><span class="toast-message">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()" aria-label="Fechar">✕</button>`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.animation = 'fadeIn 0.3s ease reverse'; setTimeout(() => t.remove(), 300); }, 4000);
+    };
+
+    // ======================================================
+    //  Renderizar Resultados
+    // ======================================================
+    function getNotaConfig(nota) {
+      if (nota >= 8.5) return { cor: '#6ee7b7', bg: 'rgba(16,185,129,0.15)', borda: 'rgba(16,185,129,0.3)', emoji: '🌟', label: 'Excelente' };
+      if (nota >= 7) return { cor: '#a5b4fc', bg: 'rgba(99,102,241,0.15)', borda: 'rgba(99,102,241,0.3)', emoji: '✅', label: 'Bom' };
+      if (nota >= 5) return { cor: '#fcd34d', bg: 'rgba(245,158,11,0.15)', borda: 'rgba(245,158,11,0.3)', emoji: '⚠️', label: 'Regular' };
+      return { cor: '#fca5a5', bg: 'rgba(239,68,68,0.15)', borda: 'rgba(239,68,68,0.3)', emoji: '📚', label: 'Precisa melhorar' };
+    }
+
+    function getMensagemFinal(nota) {
+      if (nota >= 9) return 'Desempenho excepcional! Você está mais do que pronto para entrevistas. 🏆';
+      if (nota >= 7.5) return 'Ótimo resultado! Com pequenos ajustes, você impressionará qualquer recrutador. 👏';
+      if (nota >= 6) return 'Bom começo! Continue praticando e suas respostas ficarão ainda melhores. 💪';
+      if (nota >= 4) return 'Você está evoluindo! Foque nas dicas de melhoria e tente novamente em breve. 📖';
+      return 'Não desista! A prática leva à perfeição. Leia os feedbacks e simule novamente. 🚀';
+    }
+
+    function renderizarResultado(resultado) {
+      resultadoGlobal = resultado;
+      const { perguntas, respostas, avaliacoes, notaFinal } = resultado;
+
+      // Nota final
+      document.getElementById('nota-final-display').textContent = notaFinal.toFixed(1);
+      const circumferencia = 2 * Math.PI * 70;
+      const offset = circumferencia - (notaFinal / 10) * circumferencia;
+      setTimeout(() => {
+        document.getElementById('score-fill').style.strokeDashoffset = offset;
+      }, 300);
+
+      const cfg = getNotaConfig(notaFinal);
+      document.getElementById('resultado-mensagem').textContent = getMensagemFinal(notaFinal);
+
+      // Stats rápidas
+      const respondidas = respostas.filter(r => r && r.trim()).length;
+      const puladas = avaliacoes.filter(a => a && a.pulada).length;
+      const melhor = Math.max(...avaliacoes.filter(a => a && !a.pulada).map(a => a.nota || 0));
+      document.getElementById('stat-respondidas').textContent = respondidas;
+      document.getElementById('stat-puladas').textContent = puladas;
+      document.getElementById('stat-melhor').textContent = melhor > 0 ? melhor.toFixed(1) : '—';
+
+      // Sugestões gerais
+      const sugestoes = gerarSugestoes(avaliacoes, notaFinal);
+      const sugestoesEl = document.getElementById('sugestoes-lista');
+      sugestoesEl.innerHTML = sugestoes.map(s => `
+        <div style="display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0;">
+          <span style="font-size: 1.1rem; flex-shrink: 0;" aria-hidden="true">${s.emoji}</span>
+          <p style="font-size: var(--text-sm); margin: 0;">${s.texto}</p>
+        </div>
+      `).join('<div style="height:1px; background: var(--color-border);"></div>');
+
+      // Lista de resultados por pergunta
+      const lista = document.getElementById('lista-resultados');
+      lista.innerHTML = perguntas.map((p, i) => {
+        const av = avaliacoes[i];
+        const resp = respostas[i];
+        const nota = av ? av.nota : 0;
+        const notaCfg = getNotaConfig(nota);
+        const pulada = av && av.pulada;
+
+        return `
+          <div class="resultado-item" role="listitem">
+            <div class="resultado-header" onclick="toggleDetalhe(${i})" aria-expanded="false" id="header-${i}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') toggleDetalhe(${i})">
+              <div style="display: flex; align-items: center; gap: var(--space-4); flex: 1; min-width: 0;">
+                <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(99,102,241,0.2); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); font-weight: 700; color: #a5b4fc; flex-shrink: 0;">${i+1}</div>
+                <p style="font-size: var(--text-sm); font-weight: 600; color: var(--color-text-primary); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  ${p.texto}
+                </p>
+              </div>
+              <div style="display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0;">
+                ${pulada
+                  ? `<span class="badge badge-warning">Pulada</span>`
+                  : `<div class="nota-badge" style="background: ${notaCfg.bg}; color: ${notaCfg.cor}; border: 1px solid ${notaCfg.borda};">${nota.toFixed(1)}</div>`
+                }
+                <span style="color: var(--color-text-muted); font-size: 0.8rem;" id="chevron-${i}">▼</span>
+              </div>
+            </div>
+            <div class="resultado-body" id="body-${i}">
+              ${resp ? `
+                <div style="margin-bottom: var(--space-4);">
+                  <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-2); text-transform: uppercase;">Sua resposta</p>
+                  <div class="resposta-usuario">${resp}</div>
+                </div>
+              ` : ''}
+              ${pulada ? `
+                <div style="color: var(--color-text-muted); font-size: var(--text-sm); padding: var(--space-4) 0;">Esta pergunta foi pulada.</div>
+              ` : `
+                <div>
+                  <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-2); text-transform: uppercase;">Feedback da IA</p>
+                  <div class="feedback-ia">
+                    <span aria-hidden="true">🤖</span> ${av ? av.feedback : 'Sem avaliação disponível.'}
+                  </div>
+                </div>
+                ${av && av.criterios ? `
+                  <div class="criterios-grid" aria-label="Critérios de avaliação">
+                    ${Object.entries(av.criterios).map(([k, v]) => `
+                      <div class="criterio-item">
+                        <div class="criterio-nota" style="color: ${getNotaConfig(v).cor};">${Number(v).toFixed(0)}</div>
+                        <div class="criterio-nome">${k}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleDetalhe = function(i) {
+      const body = document.getElementById(`body-${i}`);
+      const header = document.getElementById(`header-${i}`);
+      const chevron = document.getElementById(`chevron-${i}`);
+      const aberto = body.classList.contains('open');
+      body.classList.toggle('open', !aberto);
+      header.setAttribute('aria-expanded', !aberto);
+      chevron.textContent = aberto ? '▼' : '▲';
+    };
+
+    function gerarSugestoes(avaliacoes, notaFinal) {
+      const sugestoes = [];
+      const avalFiltradas = avaliacoes.filter(a => a && !a.pulada);
+
+      if (avaliacoes.filter(a => a && a.pulada).length > 0) {
+        sugestoes.push({ emoji: '⏭️', texto: 'Você pulou algumas perguntas. Em entrevistas reais, tente sempre responder. Mesmo que não tenha experiência direta, mostre disposição para aprender.' });
+      }
+
+      const mediasCriterios = {};
+      avalFiltradas.forEach(av => {
+        if (av.criterios) {
+          Object.entries(av.criterios).forEach(([k, v]) => {
+            if (!mediasCriterios[k]) mediasCriterios[k] = [];
+            mediasCriterios[k].push(v);
+          });
+        }
+      });
+
+      const mediasFinais = {};
+      Object.entries(mediasCriterios).forEach(([k, vs]) => {
+        mediasFinais[k] = vs.reduce((a, b) => a + b, 0) / vs.length;
+      });
+
+      const criterioBaixo = Object.entries(mediasFinais).sort((a, b) => a[1] - b[1])[0];
+      if (criterioBaixo && criterioBaixo[1] < 7) {
+        const dicas = {
+          clareza: '📝 Trabalhe na clareza das suas respostas. Estruture o raciocínio: contexto → ação → resultado.',
+          objetividade: '🎯 Seja mais objetivo. Vá direto ao ponto e evite divagações desnecessárias.',
+          comunicacao: '🗣️ Melhore sua comunicação. Treine falar em voz alta antes das entrevistas.',
+          linguagem: '💼 Use linguagem mais profissional. Evite gírias e seja formal sem ser rígido.',
+          coerencia: '🔗 Mantenha a coerência nas respostas. Verifique se o início, meio e fim se conectam.',
+        };
+        sugestoes.push({ emoji: '🎯', texto: dicas[criterioBaixo[0]] || `Foque em melhorar: ${criterioBaixo[0]}.` });
+      }
+
+      if (notaFinal < 6) {
+        sugestoes.push({ emoji: '📚', texto: 'Pesquise sobre a técnica STAR (Situação, Tarefa, Ação, Resultado) para estruturar melhor suas respostas comportamentais.' });
+        sugestoes.push({ emoji: '🔄', texto: 'Pratique diariamente! Repita a simulação pelo menos 3 vezes por semana para ganhar confiança e naturalidade.' });
+      } else if (notaFinal < 8) {
+        sugestoes.push({ emoji: '✨', texto: 'Você está no caminho certo! Adicione exemplos concretos e números específicos para dar mais impacto às suas respostas.' });
+        sugestoes.push({ emoji: '🔍', texto: 'Pesquise mais sobre a empresa antes de cada entrevista real. Mostre conhecimento sobre a cultura e valores organizacionais.' });
+      } else {
+        sugestoes.push({ emoji: '🏆', texto: 'Excelente desempenho! Agora personalize suas respostas para cada vaga específica que você for aplicar.' });
+        sugestoes.push({ emoji: '🤝', texto: 'Lembre-se: a entrevista é uma via de mão dupla. Prepare perguntas inteligentes para fazer ao recrutador.' });
+      }
+
+      return sugestoes;
+    }
+
+    // ---- Iniciar ----
+    const dadosSalvos = sessionStorage.getItem('interviewai_resultado');
+    if (!dadosSalvos) {
+      document.getElementById('resultado-main').innerHTML = `
+        <div class="container-sm" style="padding: var(--space-20) 0; text-align: center;">
+          <div style="font-size: 4rem; margin-bottom: var(--space-6);">😕</div>
+          <h1 style="margin-bottom: var(--space-4);">Nenhum resultado encontrado</h1>
+          <p style="margin-bottom: var(--space-8);">Você ainda não realizou uma simulação ou os dados expiraram.</p>
+          <a href="../pages/entrevista.html" class="btn btn-primary btn-lg">Iniciar Simulação</a>
+        </div>
+      `;
+    } else {
+      const resultado = JSON.parse(dadosSalvos);
+      renderizarResultado(resultado);
+    }
+  </script>
+
+</body>
+</html>

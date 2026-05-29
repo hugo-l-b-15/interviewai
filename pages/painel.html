@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Painel do usuário InterviewAI — histórico de entrevistas, notas e currículo salvo." />
+  <title>Meu Painel — InterviewAI</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+  <style>
+    .painel-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: var(--space-8);
+      align-items: start;
+    }
+
+    .sidebar-user {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      backdrop-filter: var(--glass-blur);
+      position: sticky;
+      top: 100px;
+      text-align: center;
+    }
+
+    .sidebar-nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .sidebar-nav-link:hover,
+    .sidebar-nav-link.active {
+      color: var(--color-text-primary);
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .sidebar-nav-link.danger:hover {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    .stat-mini-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      text-align: center;
+      transition: all var(--transition-base);
+    }
+
+    .stat-mini-card:hover {
+      border-color: var(--color-border-hover);
+      transform: translateY(-2px);
+    }
+
+    .stat-mini-value {
+      font-size: var(--text-3xl);
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: var(--space-2);
+    }
+
+    .stat-mini-label {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .historico-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      transition: all var(--transition-fast);
+    }
+
+    .historico-item:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--color-border-hover);
+    }
+
+    .nota-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-16) var(--space-8);
+      color: var(--color-text-muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 3.5rem;
+      margin-bottom: var(--space-4);
+    }
+
+    @media (max-width: 1024px) {
+      .painel-layout { grid-template-columns: 1fr; }
+      .sidebar-user { position: static; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="../index.html" class="navbar-brand">
+          <div class="brand-icon" aria-hidden="true">🎯</div>
+          <span>Interview<span class="gradient-text">AI</span></span>
+        </a>
+        <div id="navbar-actions" style="display: flex; align-items: center; gap: var(--space-3);">
+          <a href="../pages/entrevista.html" class="btn btn-primary btn-sm">Nova Simulação</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LOADING STATE -->
+  <div id="loading-state" style="min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:var(--space-4);" aria-live="polite">
+    <div class="spinner spinner-lg" style="border-color: rgba(99,102,241,0.3); border-top-color: var(--color-primary);" aria-hidden="true"></div>
+    <p>Carregando seu painel...</p>
+  </div>
+
+  <!-- CONTEÚDO DO PAINEL (oculto até autenticação) -->
+  <main class="page-wrapper hidden" id="painel-main" aria-label="Painel do usuário">
+    <div class="container" style="padding-top: var(--space-10); padding-bottom: var(--space-20);">
+
+      <div class="painel-layout" id="painel-layout">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar-user" aria-label="Menu lateral do usuário">
+
+          <!-- Avatar & Info -->
+          <div style="margin-bottom: var(--space-6);">
+            <div class="avatar avatar-lg" id="sidebar-avatar" style="margin: 0 auto var(--space-4);" aria-hidden="true">?</div>
+            <h2 id="sidebar-nome" style="font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-1);">Carregando...</h2>
+            <p id="sidebar-email" style="font-size: var(--text-xs); color: var(--color-text-muted);"></p>
+          </div>
+
+          <div class="divider" aria-hidden="true"></div>
+
+          <!-- Navegação -->
+          <nav style="display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-4) 0;" aria-label="Navegação do painel">
+            <a href="#historico" class="sidebar-nav-link active" onclick="scrollToSection('historico', this)">
+              <span aria-hidden="true">📊</span> Histórico
+            </a>
+            <a href="../pages/entrevista.html" class="sidebar-nav-link">
+              <span aria-hidden="true">🎤</span> Nova Simulação
+            </a>
+            <a href="../pages/curriculo.html" class="sidebar-nav-link">
+              <span aria-hidden="true">📄</span> Meu Currículo
+            </a>
+          </nav>
+
+          <div class="divider" aria-hidden="true"></div>
+
+          <button class="sidebar-nav-link danger" id="btn-logout" onclick="fazerLogout()" style="margin-top: var(--space-2);" aria-label="Sair da conta">
+            <span aria-hidden="true">🚪</span> Sair da Conta
+          </button>
+
+        </aside>
+
+        <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+        <div id="painel-content">
+
+          <!-- Boas-vindas -->
+          <div style="margin-bottom: var(--space-8);">
+            <h1 style="font-size: var(--text-3xl); margin-bottom: var(--space-2);">
+              Olá, <span class="gradient-text" id="boas-vindas-nome">Usuário</span>! 👋
+            </h1>
+            <p id="boas-vindas-sub">Aqui está um resumo do seu desempenho</p>
+          </div>
+
+          <!-- ===== STATS ===== -->
+          <div class="stats-grid" role="list" aria-label="Estatísticas de desempenho">
+
+            <div class="stat-mini-card" role="listitem">
+              <div class="stat-mini-value" id="stat-total" style="background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">0</div>
+              <div class="stat-mini-label">Simulações Realizadas</div>
+            </div>
+
+            <div class="stat-mini-card" role="listitem">
+              <div class="stat-mini-value" id="stat-media" style="color: #6ee7b7;">—</div>
+              <div class="stat-mini-label">Nota Média</div>
+            </div>
+
+            <div class="stat-mini-card" role="listitem">
+              <div class="stat-mini-value" id="stat-melhor" style="color: #fcd34d;">—</div>
+              <div class="stat-mini-label">Melhor Nota</div>
+            </div>
+
+          </div>
+
+          <!-- ===== HISTÓRICO ===== -->
+          <section id="historico" aria-labelledby="historico-title">
+
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6); flex-wrap: wrap; gap: var(--space-3);">
+              <h2 style="font-size: var(--text-2xl);" id="historico-title">📊 Histórico de Simulações</h2>
+              <a href="../pages/entrevista.html" class="btn btn-primary btn-sm">
+                <span aria-hidden="true">+</span> Nova Simulação
+              </a>
+            </div>
+
+            <div id="historico-lista" style="display: flex; flex-direction: column; gap: var(--space-3);" aria-live="polite">
+              <div class="spinner" style="margin: var(--space-8) auto;" aria-label="Carregando histórico"></div>
+            </div>
+
+          </section>
+
+          <!-- ===== CURRÍCULO ===== -->
+          <section style="margin-top: var(--space-10);" aria-labelledby="curriculo-title">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6); flex-wrap: wrap; gap: var(--space-3);">
+              <h2 style="font-size: var(--text-2xl);" id="curriculo-title">📄 Meu Currículo</h2>
+              <a href="../pages/curriculo.html" class="btn btn-secondary btn-sm">
+                <span aria-hidden="true">✏️</span> Editar Currículo
+              </a>
+            </div>
+
+            <div class="card" id="curriculo-status-card">
+              <div class="card-body" id="curriculo-status">
+                <div class="spinner" style="margin: var(--space-4) auto;" aria-label="Verificando currículo"></div>
+              </div>
+            </div>
+
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TELA PARA NÃO LOGADOS -->
+  <div class="hidden" id="nao-logado-state" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
+    <div style="text-align: center; max-width: 400px; padding: var(--space-8);">
+      <div style="font-size: 4rem; margin-bottom: var(--space-4);" aria-hidden="true">🔐</div>
+      <h1 style="font-size: var(--text-2xl); margin-bottom: var(--space-4);">Acesso Restrito</h1>
+      <p style="margin-bottom: var(--space-8);">Você precisa estar logado para acessar o painel. Faça login ou crie uma conta gratuitamente.</p>
+      <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
+        <a href="../pages/auth.html" class="btn btn-primary">Fazer Login</a>
+        <a href="../pages/auth.html?tab=cadastro" class="btn btn-secondary">Criar Conta</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    import { auth, db } from '../js/firebase-config.js';
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { collection, getDocs, doc, getDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // Toast
+    window.showToast = function(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.setAttribute('role', 'alert');
+      t.innerHTML = `<span class="toast-icon" aria-hidden="true">${icons[type]}</span><span class="toast-message">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()" aria-label="Fechar">✕</button>`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.animation='fadeIn 0.3s ease reverse'; setTimeout(()=>t.remove(), 300); }, 4000);
+    };
+
+    // Logout
+    window.fazerLogout = async function() {
+      if (!confirm('Tem certeza que deseja sair?')) return;
+      try {
+        await signOut(auth);
+        window.location.href = '../index.html';
+      } catch (e) {
+        showToast('Erro ao sair. Tente novamente.', 'error');
+      }
+    };
+
+    // Scroll suave
+    window.scrollToSection = function(id, el) {
+      const target = document.getElementById(id);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+      document.querySelectorAll('.sidebar-nav-link').forEach(l => l.classList.remove('active'));
+      if (el) el.classList.add('active');
+    };
+
+    // Função de nota config
+    function getNotaConfig(nota) {
+      if (nota >= 8.5) return { cor: '#6ee7b7', bg: 'rgba(16,185,129,0.15)', borda: 'rgba(16,185,129,0.3)', label: 'Excelente' };
+      if (nota >= 7) return { cor: '#a5b4fc', bg: 'rgba(99,102,241,0.15)', borda: 'rgba(99,102,241,0.3)', label: 'Bom' };
+      if (nota >= 5) return { cor: '#fcd34d', bg: 'rgba(245,158,11,0.15)', borda: 'rgba(245,158,11,0.3)', label: 'Regular' };
+      return { cor: '#fca5a5', bg: 'rgba(239,68,68,0.15)', borda: 'rgba(239,68,68,0.3)', label: 'Precisa melhorar' };
+    }
+
+    function formatarData(timestamp) {
+      if (!timestamp) return '—';
+      const data = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Autenticação
+    onAuthStateChanged(auth, async (user) => {
+      document.getElementById('loading-state').classList.add('hidden');
+
+      if (!user) {
+        document.getElementById('nao-logado-state').classList.remove('hidden');
+        document.getElementById('nao-logado-state').style.display = 'flex';
+        return;
+      }
+
+      // Mostrar painel
+      document.getElementById('painel-main').classList.remove('hidden');
+      document.getElementById('painel-main').style.display = 'block';
+
+      // Preencher dados do usuário
+      const nome = user.displayName || 'Usuário';
+      const primeiroNome = nome.split(' ')[0];
+      const iniciais = nome.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
+      document.getElementById('sidebar-avatar').textContent = iniciais;
+      document.getElementById('sidebar-nome').textContent = nome;
+      document.getElementById('sidebar-email').textContent = user.email;
+      document.getElementById('boas-vindas-nome').textContent = primeiroNome;
+
+      // Carregar histórico de simulações
+      try {
+        const q = query(
+          collection(db, 'usuarios', user.uid, 'simulacoes'),
+          orderBy('dataHora', 'desc'),
+          limit(20)
+        );
+        const snapshot = await getDocs(q);
+        const simulacoes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        // Estatísticas
+        if (simulacoes.length > 0) {
+          const notas = simulacoes.filter(s => s.notaFinal > 0).map(s => s.notaFinal);
+          const media = notas.length > 0 ? (notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1) : '—';
+          const melhor = notas.length > 0 ? Math.max(...notas).toFixed(1) : '—';
+
+          document.getElementById('stat-total').textContent = simulacoes.length;
+          document.getElementById('stat-media').textContent = media;
+          document.getElementById('stat-melhor').textContent = melhor;
+        }
+
+        // Renderizar histórico
+        const lista = document.getElementById('historico-lista');
+        if (simulacoes.length === 0) {
+          lista.innerHTML = `
+            <div class="empty-state card">
+              <div class="emoji" aria-hidden="true">🎤</div>
+              <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Nenhuma simulação ainda</h3>
+              <p style="margin-bottom: var(--space-6);">Realize sua primeira simulação de entrevista e veja seus resultados aqui!</p>
+              <a href="../pages/entrevista.html" class="btn btn-primary">Iniciar Primeira Simulação</a>
+            </div>
+          `;
+        } else {
+          lista.innerHTML = simulacoes.map((s, i) => {
+            const nota = s.notaFinal || 0;
+            const cfg = getNotaConfig(nota);
+            return `
+              <div class="historico-item animate-fade-up" style="animation-delay: ${i * 0.05}s;">
+                <div class="nota-chip" style="background: ${cfg.bg}; color: ${cfg.cor}; border: 1px solid ${cfg.borda};" aria-label="Nota ${nota.toFixed(1)}">
+                  ${nota.toFixed(1)}
+                </div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;">
+                    <span style="font-size: var(--text-sm); font-weight: 600;">Simulação #${simulacoes.length - i}</span>
+                    <span class="badge" style="background: ${cfg.bg}; color: ${cfg.cor}; border-color: ${cfg.borda};">${cfg.label}</span>
+                  </div>
+                  <div style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1);">
+                    ${s.respondidas || 0} de ${s.totalPerguntas || 10} respondidas • ${formatarData(s.dataHora)}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        document.getElementById('historico-lista').innerHTML = `
+          <div class="card" style="text-align:center; padding: var(--space-8);">
+            <p style="color: var(--color-text-muted);">Não foi possível carregar o histórico. Verifique a configuração do Firebase.</p>
+          </div>
+        `;
+      }
+
+      // Verificar currículo salvo
+      try {
+        const cvRef = doc(db, 'usuarios', user.uid, 'dados', 'curriculo');
+        const cvSnap = await getDoc(cvRef);
+
+        if (cvSnap.exists() && cvSnap.data().nome) {
+          const cv = cvSnap.data();
+          document.getElementById('curriculo-status').innerHTML = `
+            <div style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+              <div style="font-size: 2rem;" aria-hidden="true">📄</div>
+              <div style="flex: 1;">
+                <p style="font-weight: 600; font-size: var(--text-base); margin-bottom: var(--space-1);">${cv.nome || 'Seu currículo'}</p>
+                <p style="font-size: var(--text-xs); color: var(--color-text-muted);">
+                  ${cv.cargo || 'Objetivo não definido'} • ${cv.email || ''} • Atualizado recentemente
+                </p>
+              </div>
+              <div style="display: flex; gap: var(--space-3);">
+                <a href="../pages/curriculo.html" class="btn btn-secondary btn-sm">✏️ Editar</a>
+              </div>
+            </div>
+          `;
+        } else {
+          document.getElementById('curriculo-status').innerHTML = `
+            <div class="empty-state" style="padding: var(--space-8);">
+              <div class="emoji" aria-hidden="true">📝</div>
+              <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-3);">Nenhum currículo criado ainda</h3>
+              <p style="margin-bottom: var(--space-5);">Crie seu currículo profissional em minutos!</p>
+              <a href="../pages/curriculo.html" class="btn btn-primary">Criar Currículo</a>
+            </div>
+          `;
+        }
+      } catch (e) {
+        document.getElementById('curriculo-status').innerHTML = `
+          <div style="text-align:center; padding: var(--space-6);">
+            <a href="../pages/curriculo.html" class="btn btn-secondary">Ver/Criar Currículo</a>
+          </div>
+        `;
+      }
+
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="InterviewAI — Simulador inteligente de entrevistas com IA e gerador de currículos profissionais. Prepare-se para o mercado de trabalho gratuitamente." />
+  <meta name="keywords" content="simulador entrevista, currículo, IA, inteligência artificial, emprego, carreira" />
+  <title>InterviewAI — Simulador Inteligente de Entrevistas e Gerador de Currículos</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+</head>
+<body>
+
+  <!-- Partículas de fundo -->
+  <div class="particles" id="particles" aria-hidden="true"></div>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Navegação principal">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="index.html" class="navbar-brand" aria-label="InterviewAI - Página inicial">
+          <div class="brand-icon" aria-hidden="true">🎯</div>
+          <span>Interview<span class="gradient-text">AI</span></span>
+        </a>
+
+        <ul class="navbar-nav" aria-label="Links de navegação">
+          <li><a href="#features" class="nav-link">Funcionalidades</a></li>
+          <li><a href="#como-funciona" class="nav-link">Como Funciona</a></li>
+          <li><a href="#stats" class="nav-link">Resultados</a></li>
+        </ul>
+
+        <div class="navbar-actions">
+          <a href="pages/auth.html" class="btn btn-ghost btn-sm" id="btn-nav-login">Entrar</a>
+          <a href="pages/auth.html?tab=cadastro" class="btn btn-primary btn-sm" id="btn-nav-cadastro">Começar Grátis</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero" aria-label="Seção principal">
+    <div class="container">
+      <div class="hero-content">
+
+        <div class="hero-badge" role="status">
+          <span aria-hidden="true">✨</span>
+          Powered by Inteligência Artificial
+        </div>
+
+        <h1 class="hero-title">
+          Domine Qualquer<br />
+          <span class="gradient-text">Entrevista de Emprego</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Simule entrevistas reais com IA, receba feedback detalhado e gere currículos profissionais em minutos. Tudo gratuito.
+        </p>
+
+        <div class="hero-actions">
+          <a href="pages/auth.html?tab=cadastro" class="btn btn-primary btn-lg" id="btn-hero-comecar">
+            <span aria-hidden="true">🚀</span>
+            Começar Gratuitamente
+          </a>
+          <a href="#como-funciona" class="btn btn-secondary btn-lg" id="btn-hero-saibamais">
+            <span aria-hidden="true">▶</span>
+            Ver Como Funciona
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FUNCIONALIDADES ===== -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="container">
+
+      <div class="section-header">
+        <span class="section-label">Funcionalidades</span>
+        <h2 class="section-title" id="features-title">
+          Tudo que você precisa para <span class="gradient-text">se destacar</span>
+        </h2>
+        <p class="section-desc">
+          Ferramentas profissionais desenvolvidas com IA para maximizar suas chances no mercado de trabalho.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+
+        <div class="card" id="feature-card-entrevista">
+          <div class="card-body">
+            <div class="feature-icon" aria-hidden="true">🎤</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Simulador de Entrevistas</h3>
+            <p>Responda perguntas reais de entrevistas em diversas áreas. A IA analisa suas respostas e fornece feedback imediato com pontuação detalhada.</p>
+          </div>
+        </div>
+
+        <div class="card" id="feature-card-curriculo">
+          <div class="card-body">
+            <div class="feature-icon" aria-hidden="true">📄</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Gerador de Currículos</h3>
+            <p>Crie um currículo profissional em minutos. Preencha seus dados e exporte um currículo impactante pronto para enviar aos recrutadores.</p>
+          </div>
+        </div>
+
+        <div class="card" id="feature-card-feedback">
+          <div class="card-body">
+            <div class="feature-icon" aria-hidden="true">📊</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Feedback com IA</h3>
+            <p>Receba análises detalhadas das suas respostas com sugestões de melhoria, pontos fortes e áreas que precisam de atenção.</p>
+          </div>
+        </div>
+
+        <div class="card" id="feature-card-historico">
+          <div class="card-body">
+            <div class="feature-icon" aria-hidden="true">📈</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Histórico de Evolução</h3>
+            <p>Acompanhe sua evolução ao longo do tempo com gráficos e métricas de desempenho. Veja como você está melhorando a cada simulação.</p>
+          </div>
+        </div>
+
+        <div class="card" id="feature-card-areas">
+          <div class="card-body">
+            <div class="feature-icon" aria-hidden="true">🎯</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Múltiplas Áreas</h3>
+            <p>Perguntas específicas para Tecnologia, Administração, Marketing, Engenharia, Saúde e muito mais. Treine para sua área exata.</p>
+          </div>
+        </div>
+
+        <div class="card" id="feature-card-gratis">
+          <div class="card-body">
+            <div class="feature-icon" aria-hidden="true">🆓</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">100% Gratuito</h3>
+            <p>Sem custos ocultos, sem limite de simulações. Acesse todas as funcionalidades gratuitamente e invista no seu crescimento profissional.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMO FUNCIONA ===== -->
+  <section class="section" id="como-funciona" aria-labelledby="como-funciona-title" style="background: rgba(14, 30, 70, 0.15);">
+    <div class="container">
+
+      <div class="section-header">
+        <span class="section-label">Como Funciona</span>
+        <h2 class="section-title" id="como-funciona-title">
+          Simples, rápido e <span class="gradient-text">eficiente</span>
+        </h2>
+        <p class="section-desc">
+          Em apenas 3 passos você já estará praticando e se preparando para o emprego dos seus sonhos.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+
+        <div class="step-item card text-center" id="step-1">
+          <div class="card-body">
+            <div style="width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; margin: 0 auto var(--space-4); box-shadow: var(--shadow-glow);" aria-hidden="true">1</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Crie sua Conta</h3>
+            <p>Cadastre-se gratuitamente em menos de 1 minuto. Sem necessidade de cartão de crédito.</p>
+          </div>
+        </div>
+
+        <div class="step-item card text-center" id="step-2">
+          <div class="card-body">
+            <div style="width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; margin: 0 auto var(--space-4); box-shadow: var(--shadow-glow);" aria-hidden="true">2</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Escolha sua Área</h3>
+            <p>Selecione a área profissional e nível de experiência. A IA gera perguntas personalizadas para você.</p>
+          </div>
+        </div>
+
+        <div class="step-item card text-center" id="step-3">
+          <div class="card-body">
+            <div style="width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; margin: 0 auto var(--space-4); box-shadow: var(--shadow-glow);" aria-hidden="true">3</div>
+            <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-3);">Receba Feedback</h3>
+            <p>Após a simulação, receba uma análise completa com nota, pontos fortes e como melhorar suas respostas.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STATS ===== -->
+  <section class="section" id="stats" aria-labelledby="stats-title">
+    <div class="container">
+
+      <div class="section-header">
+        <span class="section-label">Resultados</span>
+        <h2 class="section-title" id="stats-title">
+          Números que <span class="gradient-text">impressionam</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-4">
+        <div class="card stat-card" id="stat-card-1">
+          <div class="card-body">
+            <div class="stat-value">10k+</div>
+            <div class="stat-label">Simulações Realizadas</div>
+          </div>
+        </div>
+        <div class="card stat-card" id="stat-card-2">
+          <div class="card-body">
+            <div class="stat-value">94%</div>
+            <div class="stat-label">Taxa de Aprovação</div>
+          </div>
+        </div>
+        <div class="card stat-card" id="stat-card-3">
+          <div class="card-body">
+            <div class="stat-value">50+</div>
+            <div class="stat-label">Áreas Profissionais</div>
+          </div>
+        </div>
+        <div class="card stat-card" id="stat-card-4">
+          <div class="card-body">
+            <div class="stat-value">100%</div>
+            <div class="stat-label">Gratuito</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="section" id="cta" aria-labelledby="cta-title" style="background: rgba(14, 30, 70, 0.2);">
+    <div class="container">
+      <div class="hero-content" style="padding: var(--space-16) var(--space-6);">
+
+        <h2 class="section-title" id="cta-title" style="font-size: clamp(1.75rem, 3vw, 2.75rem);">
+          Pronto para <span class="gradient-text">conquistar seu emprego?</span>
+        </h2>
+        <p class="section-desc" style="margin: var(--space-4) auto var(--space-10);">
+          Junte-se a milhares de profissionais que já estão se preparando com o InterviewAI.
+        </p>
+
+        <div class="hero-actions">
+          <a href="pages/auth.html?tab=cadastro" class="btn btn-primary btn-lg" id="btn-cta-comecar">
+            <span aria-hidden="true">🚀</span>
+            Criar Conta Grátis
+          </a>
+          <a href="pages/auth.html" class="btn btn-secondary btn-lg" id="btn-cta-entrar">
+            <span aria-hidden="true">🔑</span>
+            Já tenho conta
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer role="contentinfo">
+    <div class="container">
+      <p>© 2025 InterviewAI — Todos os direitos reservados. Desenvolvido com ❤️ e Inteligência Artificial.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script>
+    // ===== Partículas de fundo =====
+    (function() {
+      const container = document.getElementById('particles');
+      const colors = ['#1e40af', '#2563eb', '#3b82f6', '#1d4ed8', '#60a5fa'];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 3 + 1;
+        const color = colors[i % colors.length];
+        p.style.cssText = `
+          width: ${size}px;
+          height: ${size}px;
+          background: ${color};
+          left: ${Math.random() * 100}%;
+          bottom: -20px;
+          animation-duration: ${Math.random() * 18 + 12}s;
+          animation-delay: ${Math.random() * 12}s;
+          box-shadow: 0 0 ${size * 3}px ${color};
+        `;
+        container.appendChild(p);
+      }
+    })();
+
+    // ===== Navbar scroll effect =====
+    (function() {
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', function() {
+        if (window.scrollY > 20) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+      }, { passive: true });
+    })();
+
+    // ===== Toast system =====
+    window.showToast = function(message, type = 'info', duration = 4000) {
+      const container = document.getElementById('toast-container');
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.setAttribute('role', 'alert');
+      toast.innerHTML = `
+        <span class="toast-icon" aria-hidden="true">${icons[type] || icons.info}</span>
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" onclick="this.parentElement.remove()" aria-label="Fechar notificação">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'fadeIn 0.3s ease reverse';
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
+    };
+
+    // ===== Animação de entrada dos cards =====
+    (function() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.card, .step-item').forEach((el, i) => {
+        el.style.opacity = '0';
+        el.style.animationDelay = `${i * 0.08}s`;
+        observer.observe(el);
+      });
+    })();
+
+    // ===== Smooth scroll para âncoras =====
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // ===== Verificar se usuário está logado (Firebase) =====
+    // Esta verificação é feita via auth.js quando disponível
+    // Por enquanto, mostra a interface padrão de visitante
+  </script>
+
+</body>
+</html>

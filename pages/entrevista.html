@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Simulador de entrevistas com IA — responda perguntas reais e receba avaliação instantânea." />
+  <title>Simulador de Entrevista — InterviewAI</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+  <style>
+    .pergunta-card {
+      background: rgba(99, 102, 241, 0.06);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8);
+      margin-bottom: var(--space-6);
+      transition: all 0.4s ease;
+    }
+
+    .pergunta-text {
+      font-family: var(--font-heading);
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-weight: 600;
+      color: var(--color-text-primary);
+      line-height: 1.5;
+    }
+
+    .dica-box {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      background: rgba(6, 182, 212, 0.06);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      margin-top: var(--space-4);
+      font-size: var(--text-sm);
+      color: rgba(6, 182, 212, 0.9);
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-2);
+      transition: color 0.3s ease;
+    }
+
+    .char-counter.warning { color: #fcd34d; }
+    .char-counter.danger { color: #fca5a5; }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .categoria-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-3);
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      color: #c4b5fd;
+      margin-bottom: var(--space-4);
+    }
+
+    .avaliando-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.9);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-6);
+      z-index: var(--z-modal);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .avaliando-overlay.active { opacity: 1; pointer-events: all; }
+
+    .avaliando-icon {
+      font-size: 4rem;
+      animation: bounce 1.5s ease infinite;
+    }
+
+    @keyframes entradaPergunta {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .pergunta-enter {
+      animation: entradaPergunta 0.4s ease forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="../index.html" class="navbar-brand">
+          <div class="brand-icon" aria-hidden="true">🎯</div>
+          <span>Interview<span class="gradient-text">AI</span></span>
+        </a>
+        <div id="nav-user-info" style="display: flex; align-items: center; gap: var(--space-3);">
+          <span id="nav-user-nome" style="font-size: var(--text-sm); color: var(--color-text-secondary);"></span>
+          <a href="../pages/painel.html" class="btn btn-ghost btn-sm">Painel</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+  <main class="page-wrapper" id="entrevista-main">
+    <div class="container-md" style="padding-top: var(--space-12); padding-bottom: var(--space-16);">
+
+      <!-- Header da sessão -->
+      <div style="text-align: center; margin-bottom: var(--space-10);">
+        <div style="font-size: 2.5rem; margin-bottom: var(--space-3);" aria-hidden="true">🎤</div>
+        <h1 style="font-size: var(--text-3xl); margin-bottom: var(--space-2);">Simulação de <span class="gradient-text">Entrevista</span></h1>
+        <p style="font-size: var(--text-base);">Responda cada pergunta como se estivesse em uma entrevista real</p>
+      </div>
+
+      <!-- ===== PROGRESSO ===== -->
+      <div id="progresso-container" style="margin-bottom: var(--space-8);" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="10" aria-label="Progresso da entrevista">
+        <div class="progress-info">
+          <span style="font-size: var(--text-sm); color: var(--color-text-secondary);">
+            Pergunta <strong id="pergunta-atual-num" style="color: var(--color-text-primary);">1</strong> de <strong id="pergunta-total-num" style="color: var(--color-text-primary);">10</strong>
+          </span>
+          <span class="badge badge-primary" id="categoria-badge-header">Carregando...</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- ===== CARD DA PERGUNTA ===== -->
+      <div class="pergunta-card pergunta-enter" id="pergunta-card">
+        <div class="categoria-badge" id="categoria-badge" aria-label="Categoria da pergunta">
+          <span aria-hidden="true">📂</span>
+          <span id="categoria-texto">Carregando...</span>
+        </div>
+
+        <p class="pergunta-text" id="pergunta-texto" role="heading" aria-level="2">
+          Carregando pergunta...
+        </p>
+
+        <div class="dica-box" id="dica-box" aria-label="Dica de resposta">
+          <span aria-hidden="true">💡</span>
+          <span id="dica-texto">Carregando dica...</span>
+        </div>
+      </div>
+
+      <!-- ===== ÁREA DE RESPOSTA ===== -->
+      <div class="card" id="resposta-container">
+        <div class="card-body">
+          <label class="form-label" for="resposta-input" style="font-size: var(--text-base); font-weight: 600; color: var(--color-text-primary); margin-bottom: var(--space-3);">
+            ✍️ Sua resposta
+          </label>
+          <textarea
+            id="resposta-input"
+            class="form-control"
+            placeholder="Digite sua resposta aqui... Seja claro, objetivo e profissional."
+            rows="6"
+            maxlength="2000"
+            aria-describedby="char-count"
+            style="resize: none; font-size: var(--text-base); line-height: 1.7;"
+          ></textarea>
+          <div class="char-counter" id="char-count" aria-live="polite">0 / 2000 caracteres</div>
+        </div>
+      </div>
+
+      <!-- ===== BOTÕES DE AÇÃO ===== -->
+      <div style="display: flex; gap: var(--space-4); justify-content: space-between; align-items: center; margin-top: var(--space-6); flex-wrap: wrap;">
+
+        <button class="btn btn-ghost" id="btn-pular" onclick="pularPergunta()" aria-label="Pular esta pergunta">
+          <span aria-hidden="true">⏭️</span> Pular
+        </button>
+
+        <div style="display: flex; gap: var(--space-3);">
+          <button class="btn btn-secondary" id="btn-limpar" onclick="limparResposta()" aria-label="Limpar resposta">
+            <span aria-hidden="true">🗑️</span> Limpar
+          </button>
+          <button class="btn btn-primary btn-lg" id="btn-proxima" onclick="proximaPergunta()" aria-label="Enviar resposta e ir para próxima">
+            <span id="btn-proxima-texto">Próxima →</span>
+            <span id="btn-proxima-spinner" class="spinner hidden" style="width:16px; height:16px; border-width:2px;" aria-hidden="true"></span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Aviso de resposta em branco -->
+      <div id="aviso-vazio" class="hidden" role="alert" style="text-align: center; margin-top: var(--space-4); padding: var(--space-3) var(--space-4); background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: var(--radius-md); font-size: var(--text-sm); color: #fcd34d;">
+        ⚠️ Digite uma resposta antes de avançar, ou clique em "Pular" para ir para a próxima pergunta.
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===== OVERLAY: Avaliando ===== -->
+  <div class="avaliando-overlay" id="avaliando-overlay" aria-live="assertive" aria-label="Avaliando resposta">
+    <div class="avaliando-icon" aria-hidden="true">🧠</div>
+    <div style="text-align: center;">
+      <h2 style="font-size: var(--text-2xl); margin-bottom: var(--space-2);">Avaliando sua resposta</h2>
+      <p style="color: var(--color-text-secondary);">A IA está analisando clareza, objetividade e comunicação...</p>
+    </div>
+    <div class="spinner spinner-lg" aria-hidden="true" style="border-color: rgba(99,102,241,0.3); border-top-color: var(--color-primary);"></div>
+    <div id="avaliando-progresso" style="font-size: var(--text-sm); color: var(--color-text-muted);"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    import { auth } from '../js/firebase-config.js';
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // Verificar autenticação (opcional — permite uso sem login)
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const nomeEl = document.getElementById('nav-user-nome');
+        if (nomeEl) nomeEl.textContent = `Olá, ${user.displayName?.split(' ')[0] || 'usuário'}`;
+      }
+    });
+  </script>
+
+  <script>
+    // ====================================================
+    //  Lógica do Simulador de Entrevista
+    // ====================================================
+    // URL relativa — funciona localmente e em produção (Railway/Render/etc.)
+    const BACKEND_URL = '';
+
+    let perguntas = [];
+    let perguntaAtual = 0;
+    let respostas = [];
+    let avaliacoes = [];
+
+    // ---- Toast ----
+    window.showToast = function(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.setAttribute('role', 'alert');
+      t.innerHTML = `<span class="toast-icon" aria-hidden="true">${icons[type]}</span><span class="toast-message">${msg}</span><button class="toast-close" onclick="this.parentElement.remove()" aria-label="Fechar">✕</button>`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.animation = 'fadeIn 0.3s ease reverse'; setTimeout(() => t.remove(), 300); }, 4000);
+    };
+
+    // ---- Carregar perguntas ----
+    async function carregarPerguntas() {
+      try {
+        const resp = await fetch(`${BACKEND_URL}/api/perguntas`);
+        if (!resp.ok) throw new Error('Backend offline');
+        const data = await resp.json();
+        perguntas = data.perguntas;
+      } catch (e) {
+        // Fallback local caso o backend esteja offline
+        perguntas = [
+          { id:1, texto:'Fale sobre você — sua trajetória, experiências e o que te motivou.', categoria:'Apresentação Pessoal', dica:'Seja objetivo. Foque em experiências relevantes. Evite falar sobre vida pessoal.' },
+          { id:2, texto:'Quais são seus principais pontos fortes?', categoria:'Autoconhecimento', dica:'Cite 2 a 3 pontos fortes com exemplos práticos de como você os aplica.' },
+          { id:3, texto:'Quais são suas maiores fraquezas e o que tem feito para melhorá-las?', categoria:'Autoconhecimento', dica:'Seja honesto, mas mostre que você está trabalhando para melhorar.' },
+          { id:4, texto:'Como você lida com situações de pressão e prazos apertados?', categoria:'Comportamental', dica:'Use a técnica STAR: Situação, Tarefa, Ação, Resultado.' },
+          { id:5, texto:'Por que devemos contratar você e não outro candidato?', categoria:'Diferencial', dica:'Destaque sua combinação única de habilidades e valores.' },
+          { id:6, texto:'Onde você se vê profissionalmente daqui a 5 anos?', categoria:'Objetivos', dica:'Mostre ambição equilibrada. Alinhe seus objetivos ao crescimento na empresa.' },
+          { id:7, texto:'Conte sobre um desafio profissional difícil que você superou.', categoria:'Comportamental', dica:'Use a técnica STAR. Foque no que você fez e no resultado positivo.' },
+          { id:8, texto:'Como você trabalha em equipe? Descreva sua experiência.', categoria:'Trabalho em equipe', dica:'Mostre capacidade de ouvir, comunicar e contribuir.' },
+          { id:9, texto:'Por que você quer trabalhar nesta empresa e nesta área?', categoria:'Motivação', dica:'Mostre conhecimento sobre os valores e missão da empresa.' },
+          { id:10, texto:'Você tem alguma pergunta para nós sobre a vaga ou a empresa?', categoria:'Interesse', dica:'Sempre tenha 2 ou 3 perguntas preparadas. Demonstra interesse genuíno.' },
+        ];
+        showToast('Backend offline — usando perguntas locais', 'warning');
+      }
+
+      respostas = new Array(perguntas.length).fill('');
+      avaliacoes = new Array(perguntas.length).fill(null);
+      renderizarPergunta();
+    }
+
+    // ---- Renderizar pergunta ----
+    function renderizarPergunta() {
+      if (perguntaAtual >= perguntas.length) {
+        finalizarSimulacao();
+        return;
+      }
+
+      const p = perguntas[perguntaAtual];
+      const total = perguntas.length;
+      const progresso = Math.round((perguntaAtual / total) * 100);
+
+      // Atualizar DOM
+      document.getElementById('pergunta-atual-num').textContent = perguntaAtual + 1;
+      document.getElementById('pergunta-total-num').textContent = total;
+      document.getElementById('progress-fill').style.width = `${progresso}%`;
+      document.getElementById('progresso-container').setAttribute('aria-valuenow', perguntaAtual + 1);
+      document.getElementById('categoria-texto').textContent = p.categoria;
+      document.getElementById('categoria-badge-header').textContent = p.categoria;
+      document.getElementById('pergunta-texto').textContent = p.texto;
+      document.getElementById('dica-texto').textContent = p.dica;
+      document.getElementById('aviso-vazio').classList.add('hidden');
+
+      // Restaurar resposta anterior se existir
+      const respostaEl = document.getElementById('resposta-input');
+      respostaEl.value = respostas[perguntaAtual] || '';
+      atualizarContador();
+
+      // Animação de entrada
+      const card = document.getElementById('pergunta-card');
+      card.style.animation = 'none';
+      card.offsetHeight; // forçar reflow
+      card.style.animation = 'entradaPergunta 0.4s ease forwards';
+
+      // Botão final
+      const btnTexto = document.getElementById('btn-proxima-texto');
+      btnTexto.textContent = perguntaAtual === total - 1 ? 'Finalizar 🎯' : 'Próxima →';
+
+      respostaEl.focus();
+    }
+
+    // ---- Atualizar contador de caracteres ----
+    function atualizarContador() {
+      const input = document.getElementById('resposta-input');
+      const counter = document.getElementById('char-count');
+      const len = input.value.length;
+      counter.textContent = `${len} / 2000 caracteres`;
+      counter.className = 'char-counter';
+      if (len > 1800) counter.classList.add('danger');
+      else if (len > 1500) counter.classList.add('warning');
+    }
+
+    document.getElementById('resposta-input').addEventListener('input', () => {
+      atualizarContador();
+      // Salvar resposta em tempo real
+      respostas[perguntaAtual] = document.getElementById('resposta-input').value;
+    });
+
+    // ---- Próxima pergunta ----
+    window.proximaPergunta = async function() {
+      const resposta = document.getElementById('resposta-input').value.trim();
+
+      // Não deixar avançar com resposta vazia (mas permite pular)
+      if (!resposta) {
+        document.getElementById('aviso-vazio').classList.remove('hidden');
+        document.getElementById('resposta-input').focus();
+        return;
+      }
+
+      document.getElementById('aviso-vazio').classList.add('hidden');
+      respostas[perguntaAtual] = resposta;
+
+      // Mostrar overlay de avaliação
+      const overlay = document.getElementById('avaliando-overlay');
+      overlay.classList.add('active');
+      document.getElementById('btn-proxima').disabled = true;
+
+      // Avaliar resposta via backend
+      try {
+        const avaliacao = await avaliarResposta(perguntas[perguntaAtual].texto, resposta);
+        avaliacoes[perguntaAtual] = avaliacao;
+      } catch (e) {
+        // Continuar mesmo com erro na avaliação
+        avaliacoes[perguntaAtual] = { nota: 0, feedback: 'Erro ao avaliar. Sem conexão com a IA.', demo: true };
+      }
+
+      overlay.classList.remove('active');
+      document.getElementById('btn-proxima').disabled = false;
+
+      perguntaAtual++;
+      renderizarPergunta();
+    };
+
+    // ---- Pular pergunta ----
+    window.pularPergunta = function() {
+      respostas[perguntaAtual] = '';
+      avaliacoes[perguntaAtual] = { nota: 0, feedback: 'Pergunta pulada.', pulada: true };
+      document.getElementById('aviso-vazio').classList.add('hidden');
+      perguntaAtual++;
+      renderizarPergunta();
+    };
+
+    // ---- Limpar resposta ----
+    window.limparResposta = function() {
+      document.getElementById('resposta-input').value = '';
+      respostas[perguntaAtual] = '';
+      atualizarContador();
+      document.getElementById('resposta-input').focus();
+    };
+
+    // ---- Chamar API de avaliação ----
+    async function avaliarResposta(pergunta, resposta) {
+      const resp = await fetch(`${BACKEND_URL}/api/avaliar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pergunta, resposta })
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        throw new Error(err.error || 'Erro na avaliação');
+      }
+
+      return resp.json();
+    }
+
+    // ---- Finalizar simulação ----
+    function finalizarSimulacao() {
+      // Calcular nota final
+      const avaliacoesFiltradas = avaliacoes.filter(a => a && !a.pulada);
+      const notaFinal = avaliacoesFiltradas.length > 0
+        ? avaliacoesFiltradas.reduce((acc, a) => acc + (a.nota || 0), 0) / avaliacoesFiltradas.length
+        : 0;
+
+      // Salvar no sessionStorage para a tela de resultado
+      sessionStorage.setItem('interviewai_resultado', JSON.stringify({
+        perguntas,
+        respostas,
+        avaliacoes,
+        notaFinal: Math.round(notaFinal * 10) / 10,
+        dataHora: new Date().toISOString()
+      }));
+
+      showToast('Simulação concluída! Calculando resultado...', 'success');
+      setTimeout(() => window.location.href = '../pages/resultado.html', 800);
+    }
+
+    // ---- Iniciar ----
+    carregarPerguntas();
+  </script>
+
+</body>
+</html>
